@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 3rem;">
+    <h1>Master Sorting Algorithms</h1>
+    <p style="font-size: 1.2rem; color: var(--text-muted);">Visualize, learn, and understand how data is sorted.</p>
+</div>
+
+<div class="grid">
+    {% for algo in algorithms %}
+    <a href="/learn/{{ algo.id }}" class="card">
+        <h3>{{ algo.name }}</h3>
+        <p>{{ algo.description }}</p>
+        <div style="margin-top: 1rem; color: var(--primary-color); font-size: 0.9rem;">
+            Learn & Visualize &rarr;
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+<div style="margin-top: 4rem; text-align: center;">
+    <h2>Want to try with your own data?</h2>
+    <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Enter custom arrays and see how different algorithms
+        handle them.</p>
+    <a href="/simulation" class="btn">Go to Simulation Playground</a>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 2rem;">
+    <h1>Simulation Playground</h1>
+    <p style="color: var(--text-muted);">Enter your own data and watch how different algorithms sort it.</p>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="input-group" style="justify-content: center; flex-wrap: wrap;">
+        <input type="text" id="custom-input" placeholder="Enter numbers separated by commas (e.g., 10, 5, 8, 3)"
+            style="width: 300px;">
+        <select id="algorithm-select">
+            {% for algo in algorithms %}
+            <option value="{{ algo.id }}">{{ algo.name }}</option>
+            {% endfor %}
+        </select>
+        <button id="load-btn" class="btn" style="background-color: var(--accent-color);">Load Data</button>
+    </div>
+    <div style="text-align: center; margin-top: 0.5rem;">
+        <button id="random-btn" class="btn"
+            style="background-color: transparent; border: 1px solid var(--text-muted); padding: 0.5rem 1rem; font-size: 0.9rem;">Generate
+            Random Data</button>
+    </div>
+</div>
+
+<div class="visualization-container">
+    <div class="bars-container" id="bars-container"></div>
+    <div class="controls">
+        <button id="start-btn" class="btn">Start Simulation</button>
+        <button id="reset-btn" class="btn"
+            style="background-color: var(--card-bg); border: 1px solid var(--text-muted);">Reset</button>
+    </div>
+    <div id="status-text" style="margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem; min-height: 1.5em;">
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/sorting.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const container = document.getElementById('bars-container');
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const loadBtn = document.getElementById('load-btn');
+        const randomBtn = document.getElementById('random-btn');
+        const customInput = document.getElementById('custom-input');
+        const algoSelect = document.getElementById('algorithm-select');
+        const statusText = document.getElementById('status-text');
+
+        let sorter = new SortingVisualizer(container, statusText);
+
+        // Initial random array
+        sorter.generateArray(20);
+
+        loadBtn.addEventListener('click', () => {
+            const input = customInput.value;
+            if (!input) return;
+
+            const arr = input.split(',').map(num => parseInt(num.trim())).filter(num => !isNaN(num));
+            if (arr.length > 0) {
+                // Normalize for display if numbers are too big
+                // For simplicity, we just pass them, but in a real app we might scale heights
+                sorter.setArray(arr);
+                statusText.textContent = 'Custom data loaded.';
+            } else {
+                statusText.textContent = 'Invalid input. Please enter numbers separated by commas.';
+            }
+        });
+
+        randomBtn.addEventListener('click', () => {
+            sorter.generateArray(20);
+            statusText.textContent = 'Random data generated.';
+        });
+
+        startBtn.addEventListener('click', async () => {
+            const algoId = algoSelect.value;
+            startBtn.disabled = true;
+            resetBtn.disabled = true;
+            loadBtn.disabled = true;
+            randomBtn.disabled = true;
+
+            await sorter.sort(algoId);
+
+            startBtn.disabled = false;
+            resetBtn.disabled = false;
+            loadBtn.disabled = false;
+            randomBtn.disabled = false;
+        });
+
+        resetBtn.addEventListener('click', () => {
+            sorter.reset();
+            sorter.generateArray(20);
+            statusText.textContent = 'Reset.';
+        });
+    });
+</script>
+{% endblock %}

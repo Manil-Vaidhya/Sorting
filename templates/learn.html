@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="/" class="btn"
+        style="background-color: transparent; border: 1px solid var(--primary-color); color: var(--primary-color);">&larr;
+        Back to Algorithms</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+    <div>
+        <h1 style="color: var(--primary-color); margin-bottom: 1rem;">{{ algo.name }}</h1>
+        <p style="margin-bottom: 2rem; color: var(--text-muted);">{{ algo.description }}</p>
+
+        <div class="visualization-container">
+            <div class="bars-container" id="bars-container"></div>
+            <div class="controls">
+                <button id="start-btn" class="btn">Start Visualization</button>
+                <button id="reset-btn" class="btn"
+                    style="background-color: var(--card-bg); border: 1px solid var(--text-muted);">Reset</button>
+            </div>
+            <div id="status-text"
+                style="margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem; min-height: 1.5em;"></div>
+        </div>
+    </div>
+
+    <div>
+        <h2 style="margin-bottom: 1rem;">Python Implementation</h2>
+        <pre><code class="python">{{ code }}</code></pre>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/sorting.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const container = document.getElementById('bars-container');
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const statusText = document.getElementById('status-text');
+        const algoId = '{{ algo.id }}';
+
+        let sorter = new SortingVisualizer(container, statusText);
+
+        // Initial random array
+        sorter.generateArray(20);
+
+        startBtn.addEventListener('click', async () => {
+            startBtn.disabled = true;
+            resetBtn.disabled = true;
+            await sorter.sort(algoId);
+            startBtn.disabled = false;
+            resetBtn.disabled = false;
+        });
+
+        resetBtn.addEventListener('click', () => {
+            sorter.reset();
+            sorter.generateArray(20);
+        });
+    });
+</script>
+{% endblock %}
